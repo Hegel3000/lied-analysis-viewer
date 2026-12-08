@@ -1,0 +1,7 @@
+# The archive itself (copyrighted booklet texts) and the encrypted website are never committed here.
+site/data/
+*.xml
+*.enc
+__pycache__/
+*.pyc
+.DS_Store

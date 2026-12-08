@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lied analysis</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/library.css">
+<link rel="stylesheet" href="assets/static.css">
+<script src="assets/fonts-pref.js"></script>
+<script defer src="assets/static-site.js"></script>
+<script defer src="assets/lieder.js"></script>
+<script defer src="assets/dialogs.js"></script>
+<body class="lieder-reader">
+  <dialog id="gate" class="gate" aria-labelledby="gate-heading">
+    <form id="gate-form" class="gate-form">
+      <h2 id="gate-heading">Lied analysis</h2>
+      <p>This archive is protected by a password.</p>
+      <label>Password<input id="gate-password" name="password" type="password" autocomplete="current-password" required></label>
+      <p id="gate-message" class="gate-message" role="alert"></p>
+      <div class="gate-actions"><button id="gate-open" class="primary" type="submit">Open</button></div>
+    </form>
+  </dialog>
+  <main class="catalogue">
+    <header class="collection-title">
+      <p class="eyebrow">LIED &amp; ANALYSIS</p>
+      <h1>Lied analysis</h1>
+      <p>Songs with their poems, translations and commentaries. Search by composer, song, poet or commentator – or in all texts.</p>
+      <p id="archive-status" class="local-status" role="status">Opening the archive …</p>
+    </header>
+
+    <form id="search-form" class="search-form">
+      <label class="query">Search all fields and texts<input name="q" type="search" placeholder="A composer, song title, poet, D number or words from poem and commentary …" autocomplete="off" title="+word: must appear · -word: must not appear · &quot;exact phrase&quot; in quotation marks"></label>
+      <div class="search-filters">
+        <div class="filter-grid">
+          <label>Composer<input name="composer" type="search" list="list-composer"></label>
+          <label>Song title<input name="title" type="search"></label>
+          <label>Poet<input name="poet" type="search" list="list-poet"></label>
+          <label>Analysis by<input name="analysis_author" type="search" list="list-analysis_author"></label>
+          <label>Catalogue number<input name="catalogue" type="search" placeholder="e.g. D30"></label>
+          <label>Composed from<input name="from" type="text" inputmode="numeric" placeholder="YYYY" pattern="\d{3,4}"></label>
+          <label>Composed until<input name="to" type="text" inputmode="numeric" placeholder="YYYY" pattern="\d{3,4}"></label>
+          <label>Source<select name="source" id="list-source"><option value="">All</option></select></label>
+        </div>
+        <p class="hint">Year filters only include songs with a known year of composition.</p>
+        <p class="hint">Search field: <strong>+word</strong> must appear, <strong>-word</strong> must not appear; an exact phrase in quotation marks, e.g. <strong>"Wanderers Nachtlied"</strong>.</p>
+      </div>
+      <div class="search-buttons"><button class="primary" type="submit">Search</button><button type="reset">Reset</button></div>
+    </form>
+
+    <div class="results-head">
+      <div><h2 id="heading">Songs</h2><p id="count" class="count" role="status">Loading …</p></div>
+      <div class="ordering">
+        <label>Sort<select id="sort"><option value="relevance:desc">Relevance</option><option value="composer:asc">Composer &amp; catalogue no.</option><option value="title:asc">Song title A–Z</option><option value="poet:asc">Poet A–Z</option><option value="year:asc">Year, oldest first</option><option value="year:desc">Year, newest first</option><option value="analysis_author:asc">Analysis by A–Z</option></select></label>
+        <label>Per page<select id="limit"><option>25</option><option>50</option><option>100</option></select></label>
+      </div>
+    </div>
+    <div class="bulk-bar"><button id="select-all" type="button" disabled>Select all results</button></div>
+    <div id="results"></div>
+    <nav id="pages" class="pages" aria-label="Result pages" hidden><button id="prev" type="button">← Previous</button><span id="page"></span><button id="next" type="button">Next →</button></nav>
+  </main>
+
+  <div class="selection-dock" aria-label="EPUB selection">
+    <p id="selection-status" role="status">0 songs selected</p>
+    <button id="clear-selection" type="button" disabled>Clear selection</button>
+    <button id="open-epub" class="primary" type="button" disabled>Export EPUB</button>
+  </div>
+
+  <datalist id="list-composer"></datalist><datalist id="list-poet"></datalist><datalist id="list-analysis_author"></datalist>
+
+  <dialog id="lied-reader" aria-labelledby="lied-title">
+    <div class="reader-toolbar">
+      <span class="eyebrow">SONG &amp; ANALYSIS</span>
+      <span class="toolbar-actions">
+        <span class="view-toggles" role="group" aria-label="Show">
+          <button type="button" class="view-toggle" data-pane="original" aria-pressed="true">Poem</button>
+          <button type="button" class="view-toggle" data-pane="translation" aria-pressed="true">Translation</button>
+          <button type="button" class="view-toggle" data-pane="analysis" aria-pressed="true">Analysis</button>
+        </span>
+        <label class="result-select"><input id="reader-select" type="checkbox"> Select for EPUB</label>
+        <button id="close-lied" type="button" autofocus>Close</button>
+      </span>
+    </div>
+    <p id="lied-status" class="reader-status" role="status"></p>
+    <div id="lied-body" class="lied-body">
+      <header class="lied-head">
+        <p id="lied-composer" class="byline"></p>
+        <h2 id="lied-title"></h2>
+        <p id="lied-subtitle" class="lied-subtitle"></p>
+        <p id="lied-facts" class="reviewed"></p>
+      </header>
+      <div class="lied-layout">
+        <article id="lied-poem" class="lied-poem" aria-label="Poem">
+          <div id="poem-columns" class="poem-columns"></div>
+          <p id="lied-poet" class="lied-poet"></p>
+          <p id="lied-translator" class="poem-source"></p>
+          <nav id="lied-settings" class="lied-settings" aria-labelledby="settings-title" hidden>
+            <h3 id="settings-title">Other settings of this poem</h3>
+            <ul id="settings-list"></ul>
+          </nav>
+        </article>
+        <article id="lied-analysis" class="lied-analysis" aria-labelledby="analysis-title">
+          <h3 id="analysis-title">Commentary</h3>
+          <div id="commentaries"></div>
+        </article>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="epub-export" aria-labelledby="epub-heading">
+    <form id="epub-form">
+      <h2 id="epub-heading">Export EPUB</h2>
+      <p id="epub-scope"></p>
+      <label for="epub-filename">File name</label>
+      <input id="epub-filename" type="text" value="Lied analysis.epub" maxlength="105" required autofocus>
+      <label for="epub-order">Chapter order</label>
+      <select id="epub-order"><option value="composer:asc">By composer and catalogue number</option><option value="year:asc">By year of composition</option><option value="title:asc">By song title</option><option value="poet:asc">By poet</option></select>
+      <div class="epub-actions">
+        <button id="build-epub" class="primary" type="submit">Build EPUB</button>
+        <button id="close-epub" type="button">Close</button>
+        <a id="download-epub" hidden>Download EPUB</a>
+      </div>
+      <p id="epub-status" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
